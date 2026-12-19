@@ -1,13 +1,11 @@
 image:
   # repository і tag автоматично оновлює GitHub Actions
-  repository: your-registry/your-django-image
-  tag: latest
+  repository: 229711224209.dkr.ecr.us-east-1.amazonaws.com/app-repo
+  tag: b7d08a41e05386ae15ef8c0a47e84c273f81d3ee
   pullPolicy: IfNotPresent
-
 service:
   type: ClusterIP
   port: 8000
-
 # Несекретні змінні середовища (ConfigMap)
 config:
   POSTGRES_PORT: 5432
@@ -16,23 +14,19 @@ config:
   POSTGRES_DB: django_db
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
   DJANGO_DEBUG: "false"
-
 # Паролі в Git не зберігаємо. Secret створюється вручну (див. README)
 # і має ключі POSTGRES_PASSWORD та DJANGO_SECRET_KEY
 existingSecret: django-secret
-
 resources:
   requests: # без requests.cpu HPA не може порахувати відсоток навантаження
     cpu: 100m
     memory: 128Mi
   limits:
     memory: 256Mi
-
 autoscaling:
   minReplicas: 2
   maxReplicas: 6
   targetCPUUtilizationPercentage: 70
-
 # Навчальна БД у кластері. Для продакшену краще Amazon RDS
 postgres:
   enabled: true
